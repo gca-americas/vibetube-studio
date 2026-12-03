@@ -95,12 +95,35 @@ say "1 · Project and APIs"
 
 PROJECT=""
 PROJECT_FILE="$HOME/project_id.txt"
-if [ -f "$PROJECT_FILE" ]; then
+
+find_gdp_event_project() {
+    local pid
+    while IFS= read -r pid; do
+        [ -n "$pid" ] || continue
+        if [ "$(gcloud billing projects describe "$pid" \
+                --format='value(billingEnabled)' 2>/dev/null || true)" = "True" ]; then
+            printf '%s\n' "$pid"
+            return 0
+        fi
+    done < <(gcloud projects list \
+        --filter="projectId:gdp-event-* AND lifecycleState:ACTIVE" \
+        --sort-by="~createTime" \
+        --format="value(projectId)" 2>/dev/null || true)
+    return 1
+}
+
+if EVENT_PROJECT="$(find_gdp_event_project)"; then
+    PROJECT="$EVENT_PROJECT"
+    printf '%s\n' "$PROJECT" > "$PROJECT_FILE"
+    info "project: $PROJECT (active billed event project; recorded in $PROJECT_FILE)"
+fi
+if [ -z "$PROJECT" ] && [ -f "$PROJECT_FILE" ]; then
     PROJECT="$(tr -d '[:space:]' < "$PROJECT_FILE" || true)"
     [ -n "$PROJECT" ] && info "project: $PROJECT (from $PROJECT_FILE)"
 fi
 if [ -z "$PROJECT" ]; then
     PROJECT="$(gcloud config get-value project 2>/dev/null || true)"
+    [ "$PROJECT" = "(unset)" ] && PROJECT=""
     [ -n "$PROJECT" ] && info "project: $PROJECT (from gcloud config)"
 fi
 [ -n "$PROJECT" ] || die \

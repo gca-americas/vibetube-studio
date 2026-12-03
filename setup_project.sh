@@ -48,17 +48,46 @@ if [ -z "$(gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/
         "  gcloud auth login"
 fi
 
-# ── 1 · reuse the project from a previous run ────────────────────────────────
-# The point of ~/project_id.txt is that a hiccup halfway through does not cost
-# you a second project. Read it before generating anything.
+# ── 1 · reuse an existing project when one is ready ──────────────────────────
+# Preference order before creating a brand-new project:
+#   1. latest active, billing-linked gdp-event-* project (event-provisioned)
+#   2. the project recorded in ~/project_id.txt (from a previous run)
+#   3. the active gcloud config project, if it exists and has billing
 project_is_usable() {
     local pid="$1"
     gcloud projects describe "$pid" --format='value(projectId)' >/dev/null 2>&1 || return 1
     [ "$(gcloud billing projects describe "$pid" \
-            --format='value(billingEnabled)' 2>/dev/null)" = "True" ] || return 1
+            --format='value(billingEnabled)' 2>/dev/null || true)" = "True" ] || return 1
     return 0
 }
 
+find_gdp_event_project() {
+    local pid
+    while IFS= read -r pid; do
+        [ -n "$pid" ] || continue
+        if [ "$(gcloud billing projects describe "$pid" \
+                --format='value(billingEnabled)' 2>/dev/null || true)" = "True" ]; then
+            printf '%s\n' "$pid"
+            return 0
+        fi
+    done < <(gcloud projects list \
+        --filter="projectId:gdp-event-* AND lifecycleState:ACTIVE" \
+        --sort-by="~createTime" \
+        --format="value(projectId)" 2>/dev/null || true)
+    return 1
+}
+
+if EVENT_PROJECT="$(find_gdp_event_project)"; then
+    printf '%s\n' "$EVENT_PROJECT" > "$PROJECT_FILE"
+    gcloud config set project "$EVENT_PROJECT" >/dev/null 2>&1
+    tick "using event project $EVENT_PROJECT (active, billing linked)"
+    tick "recorded in $PROJECT_FILE and set as the active gcloud project"
+    say "Project ready: $EVENT_PROJECT"
+    printf '  Next:  ./setup_codelab.sh\n\n'
+    exit 0
+fi
+
+EXISTING=""
 if [ -f "$PROJECT_FILE" ]; then
     EXISTING="$(tr -d '[:space:]' < "$PROJECT_FILE" || true)"
     if [ -n "$EXISTING" ]; then
@@ -70,8 +99,23 @@ if [ -f "$PROJECT_FILE" ]; then
             printf '  Next:  ./setup_codelab.sh\n\n'
             exit 0
         fi
-        warn "$EXISTING is missing or has no billing — creating a fresh project."
+        warn "$EXISTING is missing or has no billing."
     fi
+fi
+
+CONFIG_PROJECT="$(gcloud config get-value project 2>/dev/null || true)"
+if [ -n "$CONFIG_PROJECT" ] && [ "$CONFIG_PROJECT" != "(unset)" ] && [ "$CONFIG_PROJECT" != "$EXISTING" ]; then
+    info "Found gcloud config project → $CONFIG_PROJECT"
+    if project_is_usable "$CONFIG_PROJECT"; then
+        printf '%s\n' "$CONFIG_PROJECT" > "$PROJECT_FILE"
+        gcloud config set project "$CONFIG_PROJECT" >/dev/null 2>&1
+        tick "reusing $CONFIG_PROJECT (exists, billing linked)"
+        tick "recorded in $PROJECT_FILE"
+        say "Project ready: $CONFIG_PROJECT"
+        printf '  Next:  ./setup_codelab.sh\n\n'
+        exit 0
+    fi
+    warn "$CONFIG_PROJECT is missing or has no billing — creating a fresh project."
 fi
 
 # ── 2 · pick a billing account ───────────────────────────────────────────────
