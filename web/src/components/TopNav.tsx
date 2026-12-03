@@ -1,6 +1,7 @@
+import { LANG, LANGS, setLang, t, tx, type Lang } from "../i18n";
 import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Moon, Sun } from "lucide-react";
+import { ChevronDown, Globe, Moon, Sun } from "lucide-react";
 import { STEPS } from "../steps/registry";
 import { tint } from "../steps/colors";
 import { useTheme } from "./ThemeProvider";
@@ -27,22 +28,37 @@ export function TopNav({ activeSlug }: { activeSlug: string }) {
   return (
     <nav className="sticky top-0 z-50 border-b border-hairline bg-card/40 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 md:px-8">
-        <Link to={`/step/${STEPS[0].slug}`} className="flex items-center gap-2" aria-label="Vibe Studio home">
+        <Link to={`/step/${STEPS[0].slug}`} className="flex items-center gap-2" aria-label={t("Vibe Studio home")}>
           <span className="font-display text-xl tracking-tight">
-            Vibe<span className="holo-text">Studio</span>
+            {tx("Vibe{0}", [<span className="holo-text">Studio</span>])}
           </span>
           <span className="hidden font-mono text-[10px] uppercase tracking-widest text-fg-muted sm:inline">
-            · Agentic Workflow with ADK
-          </span>
+            {t("· Agentic Workflow with ADK")}</span>
         </Link>
         <div className="flex items-center gap-3">
           <PostButton />
           <LiveRunPill />
+          <label className="relative flex items-center gap-1 rounded-full border border-vibe-line bg-vibe-card pl-2 pr-1 text-[11px] font-semibold text-vibe-muted hover:text-vibe-ink" title={t("Language")}>
+            <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+            <select
+              value={LANG}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              aria-label={t("Language")}
+              className="cursor-pointer appearance-none bg-transparent py-0.5 pl-0.5 pr-4 text-inherit outline-none"
+            >
+              {LANGS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3" aria-hidden="true" />
+          </label>
           <button
             onClick={toggle}
             className="rounded-lg p-2 transition-opacity hover:opacity-80"
-            aria-label="Toggle theme"
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={t("Toggle theme")}
+            title={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
           >
             {theme === "dark" ? <Sun className="h-5 w-5 text-vibe-amber" /> : <Moon className="h-5 w-5 text-vibe-purple" />}
           </button>
