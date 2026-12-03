@@ -508,8 +508,8 @@ export function Summary() {
           <ol className="mt-3 max-w-3xl list-decimal space-y-2 pl-5 text-sm text-fg-muted">
             <li>
               {tx("Open {0} in the top bar (or click the button on the right) to publish directly through your deployed VibeStudio, then go to {1} and select the event you are in.", [
-                <b>{t("Post my video")}</b>,
-                <a href="https://vibetube.dev" target="_blank" rel="noreferrer" className="font-mono text-fg underline decoration-hairline underline-offset-4">
+                <b key="post">{t("Post my video")}</b>,
+                <a key="link" href="https://vibetube.dev" target="_blank" rel="noreferrer" className="font-mono text-fg underline decoration-hairline underline-offset-4">
                   vibetube.dev
                 </a>,
               ])}

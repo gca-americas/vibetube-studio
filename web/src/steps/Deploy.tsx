@@ -193,15 +193,15 @@ function DeployRunner() {
           <h2 className="font-display mt-2 text-2xl">{url && !status?.running ? t("On Cloud Run since setup.") : t("Deploying to Cloud Run.")}</h2>
           <p className="mt-2 max-w-2xl text-sm text-fg-muted">
             {tx("{0} started this deploy in the background alongside Memory Bank and RAG Engine provisioning, so the service is usually live before step 9 — and the {1} button in the top bar uses it to run or publish your videos directly to VibeTube. Because {2} carries its own complete copy of the workflow, there is nothing you need to redeploy now unless you changed {3} or want a fresh revision via {4}.{5}", [
-              <code className="font-mono text-fg">setup_codelab.sh</code>,
-              <b>{t("Post my video")}</b>,
-              <code className="font-mono text-fg">vibestudio/</code>,
-              <code className="font-mono text-fg">.env</code>,
-              <code className="font-mono text-fg">vibestudio/deploy.py</code>,
+              <code key="setup" className="font-mono text-fg">setup_codelab.sh</code>,
+              <b key="btn">{t("Post my video")}</b>,
+              <code key="dir" className="font-mono text-fg">vibestudio/</code>,
+              <code key="env" className="font-mono text-fg">.env</code>,
+              <code key="deploy" className="font-mono text-fg">vibestudio/deploy.py</code>,
               status?.gcloud_project ? (
                 <>
                   {" "}
-                  {tx("Project {0}.", [<code className="font-mono text-fg">{status.gcloud_project}</code>])}
+                  {tx("Project {0}.", [<code key="proj" className="font-mono text-fg">{status.gcloud_project}</code>])}
                 </>
               ) : null,
             ])}
@@ -213,15 +213,15 @@ function DeployRunner() {
               <a href={url} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03]" style={{ background: GREEN }}>
                 {t("Open Vibe Studio")} <ExternalLink size={15} />
               </a>
-              <button onClick={run} title={t("Deploy a new revision of the service after changing .env, or if the service stops answering.")} className="flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-mono text-xs transition-colors hover:bg-overlay" style={{ borderColor: tint(GREEN, 0.45), color: GREEN }}>
+              <button type="button" onClick={run} title={t("Deploy a new revision of the service after changing .env, or if the service stops answering.")} className="flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-mono text-xs transition-colors hover:bg-overlay" style={{ borderColor: tint(GREEN, 0.45), color: GREEN }}>
                 <Rocket size={13} /> {t("Deploy again")}
               </button>
               <span className="max-w-[260px] text-right font-mono text-[10px] leading-snug text-fg-muted">
-                {tx("nothing to deploy now · again only after a change to {0}, or if the app stops answering", [<code className="text-fg">.env</code>])}
+                {tx("nothing to deploy now · again only after a change to {0}, or if the app stops answering", [<code key="env2" className="text-fg">.env</code>])}
               </span>
             </>
           ) : (
-            <button onClick={run} disabled={running} className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] disabled:opacity-50" style={{ background: GREEN }}>
+            <button type="button" onClick={run} disabled={running} className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] disabled:opacity-50" style={{ background: GREEN }}>
               {running ? <RefreshCw size={16} className="animate-spin" /> : <Rocket size={16} />}
               {running ? (bySetup && !status?.worker ? t("Setup is deploying…") : t("Deploying…")) : t("Deploy to Cloud Run")}
             </button>
@@ -233,7 +233,7 @@ function DeployRunner() {
           <p className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">{t("Deployment command")}</p>
           <pre className="mt-1 overflow-x-auto rounded-lg border border-hairline bg-input px-3 py-2 font-mono text-[11px] leading-relaxed text-fg">{CODE_GCLOUD}</pre>
           <p className="mt-2 text-xs text-fg-muted">
-            {tx("Allocates a warm instance with session affinity enabled to maintain workflow session continuity within the hosting process. Target environment variables ingest configuration from {0} alongside provisioned resource identifiers in {1} and {2}.", [<code className="font-mono text-fg">.env</code>, <code className="font-mono text-fg">runs/memorybank.json</code>, <code className="font-mono text-fg">runs/ragcorpus.json</code>])}</p>
+            {tx("Allocates a warm instance with session affinity enabled to maintain workflow session continuity within the hosting process. Target environment variables ingest configuration from {0} alongside provisioned resource identifiers in {1} and {2}.", [<code key="env" className="font-mono text-fg">.env</code>, <code key="mb" className="font-mono text-fg">runs/memorybank.json</code>, <code key="rag" className="font-mono text-fg">runs/ragcorpus.json</code>])}</p>
         </div>
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">{t("Pre-deployment checklist")}</p>
@@ -294,7 +294,7 @@ export function Deploy() {
             </pre>
           </div>
           <p className="mt-4 max-w-3xl text-sm text-fg-muted">
-            {tx("The ADK Runner executes workflow graphs asynchronously on a dedicated worker thread with an isolated event loop, ensuring long-running node execution does not block HTTP request processing. Each ADK event stream item folds into the aggregate run state and broadcasts downstream via SSE, streaming node transitions, gate suspensions with option candidates, render receipts, polling status checks, video deliveries, and publication events. The frontend renders workflow topologies dynamically via {0}, reflecting the current state of {1}.", [<code className="font-mono text-fg">GET /api/graph</code>, <code className="font-mono text-fg">wf.graph</code>])}</p>
+            {tx("The ADK Runner executes workflow graphs asynchronously on a dedicated worker thread with an isolated event loop, ensuring long-running node execution does not block HTTP request processing. Each ADK event stream item folds into the aggregate run state and broadcasts downstream via SSE, streaming node transitions, gate suspensions with option candidates, render receipts, polling status checks, video deliveries, and publication events. The frontend renders workflow topologies dynamically via {0}, reflecting the current state of {1}.", [<code key="api" className="font-mono text-fg">GET /api/graph</code>, <code key="wf" className="font-mono text-fg">wf.graph</code>])}</p>
           <div className="mt-4 overflow-x-auto rounded-2xl border border-hairline bg-input px-4 py-3 font-mono text-[11px] leading-relaxed text-fg">
             <pre className="m-0">{`vibestudio/
   server/

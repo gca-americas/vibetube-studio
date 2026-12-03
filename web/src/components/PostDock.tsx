@@ -140,6 +140,7 @@ export function PostButton() {
             : t("Open to check VibeStudio deployment status or publish a video");
   return (
     <button
+      type="button"
       onClick={() => setOpen(!open)}
       title={title}
       aria-expanded={open}
@@ -162,6 +163,7 @@ export function PostCta({ children = t("Post it to VibeTube"), color = AMBER }: 
   const { setOpen } = usePostDock();
   return (
     <button
+      type="button"
       onClick={() => setOpen(true)}
       className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] font-semibold transition-transform hover:scale-[1.03]"
       style={{ borderColor: tint(color, 0.5), color, background: tint(color, 0.08) }}
@@ -249,6 +251,7 @@ function PostDrawer() {
     if (verb === "post") setLines((l) => [...l.slice(-59), line]);
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refresh only when drawer opens
   useEffect(() => {
     if (!open) return;
     refresh(true, code || undefined);
@@ -265,6 +268,7 @@ function PostDrawer() {
     setSeeded(true);
   }, [status, seeded]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: seed title/idea once from status
   useEffect(() => {
     if (status && !title) setTitle(status.night.title);
     if (status && !ideaSeeded && status.night.idea) {
@@ -273,6 +277,7 @@ function PostDrawer() {
     }
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll log when new lines arrive
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [lines]);
@@ -415,7 +420,7 @@ function PostDrawer() {
                   {t("Setup deployed VibeStudio in the background while you read. Give it an idea and it runs the full workflow — research, direction pick, policy gate, script, Veo render — and publishes to VibeTube, the way step 9 deploys it. Posting again replaces your video on the wall.")}
                 </p>
               </div>
-              <button onClick={() => setOpen(false)} aria-label={t("Close")} className="rounded-lg p-2 text-fg-muted hover:text-fg">
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("Close")} className="rounded-lg p-2 text-fg-muted hover:text-fg">
                 <X size={18} />
               </button>
             </div>
@@ -451,6 +456,7 @@ function PostDrawer() {
                     </a>
                   ) : studioFailed || (!studio?.url && !building) ? (
                     <button
+                      type="button"
                       onClick={deployAgain}
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px]"
                       style={{ borderColor: tint(GREEN, 0.5), color: GREEN }}
@@ -481,6 +487,7 @@ function PostDrawer() {
                 />
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => post(true)}
                     disabled={!canRunNight}
                     title={t("VibeStudio runs the full workflow from this idea — research, direction pick (candidate 1), policy gate, script, Veo render — and publishes it to VibeTube")}
@@ -526,7 +533,7 @@ function PostDrawer() {
                           </>
                         ) : s.canRender ? (
                           tx("No clip on disk yet: {0} when you press post ({1}, a minute or three{2}).", [
-                            <span className="text-fg">{t("Veo renders one from your workbench script")}</span>,
+                            <span key="veo" className="text-fg">{t("Veo renders one from your workbench script")}</span>,
                             night?.veo_model,
                             night?.shots.length ? tf(", {0} shots", night.shots.length) : "",
                           ])
@@ -535,7 +542,11 @@ function PostDrawer() {
                         )}
                       </div>
                     </div>
-                    {s.clip ? <video src={s.clip.url} controls playsInline className="mt-2 max-h-40 w-full rounded-lg bg-black" /> : null}
+                    {s.clip ? (
+                      <video src={s.clip.url} controls playsInline className="mt-2 max-h-40 w-full rounded-lg bg-black">
+                        <track kind="captions" />
+                      </video>
+                    ) : null}
                   </div>
                   <div className="mt-3">
                     <Field
@@ -548,6 +559,7 @@ function PostDrawer() {
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <button
+                      type="button"
                       onClick={() => post(false)}
                       disabled={!canPost}
                       className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] disabled:opacity-50"
@@ -585,6 +597,7 @@ function PostDrawer() {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => refresh(true, code || undefined)}
                     disabled={checking}
                     className="flex items-center gap-2 rounded-xl border border-hairline bg-card px-3 py-2 font-mono text-xs text-fg-muted hover:text-fg disabled:opacity-50"
@@ -682,7 +695,7 @@ function PostDrawer() {
             </div>
 
             <div className="border-t border-hairline px-6 py-3 font-mono text-[10.5px] text-fg-muted">
-              {tx("from a terminal: {0} · the app on Cloud Run makes the request (step 9)", [<span className="text-fg">uv run python scripts/post.py</span>])}
+              {tx("from a terminal: {0} · the app on Cloud Run makes the request (step 9)", [<span key="cmd" className="text-fg">uv run python scripts/post.py</span>])}
             </div>
           </motion.aside>
         </>

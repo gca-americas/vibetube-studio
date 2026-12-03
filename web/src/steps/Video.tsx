@@ -76,7 +76,7 @@ function SourceToggle({ path, label }: { path: string; label: string }) {
   };
   return (
     <div className="mt-4 min-w-0 flex-1 basis-[320px]">
-      <button onClick={toggle} className="rounded-xl border border-hairline bg-overlay px-4 py-2 text-left font-mono text-xs text-fg-muted hover:text-fg">
+      <button type="button" onClick={toggle} className="rounded-xl border border-hairline bg-overlay px-4 py-2 text-left font-mono text-xs text-fg-muted hover:text-fg">
         {open ? t("Hide the code") : t("Show the code")} · {label}
       </button>
       {open && (
@@ -107,6 +107,7 @@ function useStage6() {
   useEffect(() => {
     check();
   }, [check]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-check only when snapshot timestamp changes
   useEffect(() => {
     if (snapshot) check();
   }, [snapshot?.updated_at, check]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -316,7 +317,7 @@ function TheTool() {
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-fg-muted">{t("How it moves")}</p>
           <h2 className="font-display mt-2 text-2xl">{t("Decoupled asynchronous processing lifecycle.")}</h2>
           <p className="mt-2 max-w-3xl text-sm text-fg-muted">
-            {tx("The {0} agent submits the video generation job to Veo and receives a pending receipt. The workflow execution immediately suspends, persisting the open call identifier to session state. An external poller independently tracks generation progress and resumes execution once the asset is ready.", [<code className="font-mono text-fg">render_desk</code>])}</p>
+            {tx("The {0} agent submits the video generation job to Veo and receives a pending receipt. The workflow execution immediately suspends, persisting the open call identifier to session state. An external poller independently tracks generation progress and resumes execution once the asset is ready.", [<code key="desk" className="font-mono text-fg">render_desk</code>])}</p>
           <TimelineFigure />
         </section>
       </In>
@@ -348,7 +349,7 @@ function TheTool() {
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-fg-muted">{t("The tool")}</p>
           <h2 className="font-display mt-2 text-2xl">{t("Pending receipts and session suspension mechanics.")}</h2>
           <p className="mt-2 max-w-3xl text-sm text-fg-muted">
-            {tx("{0} calls {1}, which initiates the generation operation on GEAP and returns the operation identifier immediately. The tool returns a dictionary with {2} set to {3}. Because the tool is wrapped in {4}, ADK interprets the pending status as an interrupted call. The turn completes, execution suspends, and the session records the pending call ID and operation name.", [<code className="font-mono text-fg">render_submit</code>, <code className="font-mono text-fg">videogen.start</code>, <code className="font-mono text-fg">status</code>, <code className="font-mono text-fg">"pending"</code>, <code className="font-mono text-fg">LongRunningFunctionTool</code>])}</p>
+            {tx("{0} calls {1}, which initiates the generation operation on GEAP and returns the operation identifier immediately. The tool returns a dictionary with {2} set to {3}. Because the tool is wrapped in {4}, ADK interprets the pending status as an interrupted call. The turn completes, execution suspends, and the session records the pending call ID and operation name.", [<code key="sub" className="font-mono text-fg">render_submit</code>, <code key="start" className="font-mono text-fg">videogen.start</code>, <code key="st" className="font-mono text-fg">status</code>, <code key="pend" className="font-mono text-fg">"pending"</code>, <code key="lr" className="font-mono text-fg">LongRunningFunctionTool</code>])}</p>
           <div className="mt-4 grid gap-4">
             <div className="overflow-hidden rounded-2xl border border-hairline bg-input">
               <div className="border-b border-hairline px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-muted">agent/desk.py · render_submit</div>
@@ -367,12 +368,12 @@ function TheTool() {
             <div className="rounded-2xl border border-hairline bg-overlay p-4 text-sm">
               <p className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">{t("retries")}</p>
               <p className="mt-1 text-fg-muted">
-                {tx("Eight attempts, seventy seconds apart, across submit, check, and download operations for Veo. {0} and {1} in {2} configure these intervals.", [<code className="font-mono text-fg">STUDIO_VIDEO_RETRIES</code>, <code className="font-mono text-fg">STUDIO_VIDEO_INTERVAL</code>, <code className="font-mono text-fg">.env</code>])}</p>
+                {tx("Eight attempts, seventy seconds apart, across submit, check, and download operations for Veo. {0} and {1} in {2} configure these intervals.", [<code key="ret" className="font-mono text-fg">STUDIO_VIDEO_RETRIES</code>, <code key="int" className="font-mono text-fg">STUDIO_VIDEO_INTERVAL</code>, <code key="env" className="font-mono text-fg">.env</code>])}</p>
             </div>
             <div className="rounded-2xl border border-hairline bg-overlay p-4 text-sm">
               <p className="font-mono text-[10px] uppercase tracking-wider text-fg-muted">cost</p>
               <p className="mt-1 text-fg-muted">
-                {tx("One Veo clip per run{0}. Set {1} in {2} to take the same path at no cost.", [status ? (status.real_video ? ", and this server renders for real" : ", and this server uses STUDIO_REAL_VIDEO=0 with a stand-in receipt that finishes in five seconds without generating media") : "", <code className="font-mono text-fg">STUDIO_REAL_VIDEO=0</code>, <code className="font-mono text-fg">.env</code>])}</p>
+                {tx("One Veo clip per run{0}. Set {1} in {2} to take the same path at no cost.", [status ? (status.real_video ? ", and this server renders for real" : ", and this server uses STUDIO_REAL_VIDEO=0 with a stand-in receipt that finishes in five seconds without generating media") : "", <code key="rv" className="font-mono text-fg">STUDIO_REAL_VIDEO=0</code>, <code key="env2" className="font-mono text-fg">.env</code>])}</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -390,7 +391,7 @@ function TheTool() {
             While the workflow is suspended, no compute resources or threads are held open waiting for the render. An independent delivery worker (<code className="font-mono text-fg">agent.deliver</code>) queries the session store for pending calls and periodically polls Veo via <code className="font-mono text-fg">videogen.check</code> until completion.
           </p>
           <p className="mt-2 max-w-3xl text-sm text-fg-muted">
-            {tx("Upon completion, the worker records the artifact URL to {0} and dispatches a {1} message targeted to the pending call's ID. ADK matches the response to the suspended tool call, resumes workflow execution from the exact point of suspension, and routes forward to {2}. In the production app, the server handles this lifecycle automatically in background threads.", [<code className="font-mono text-fg">runs/state.json</code>, <code className="font-mono text-fg">function_response</code>, <code className="font-mono text-fg">store_video</code>])}</p>
+            {tx("Upon completion, the worker records the artifact URL to {0} and dispatches a {1} message targeted to the pending call's ID. ADK matches the response to the suspended tool call, resumes workflow execution from the exact point of suspension, and routes forward to {2}. In the production app, the server handles this lifecycle automatically in background threads.", [<code key="st" className="font-mono text-fg">runs/state.json</code>, <code key="fr" className="font-mono text-fg">function_response</code>, <code key="sv" className="font-mono text-fg">store_video</code>])}</p>
           <PollerFigure />
           <div className="mt-4 overflow-hidden rounded-2xl border border-hairline bg-input">
             <div className="border-b border-hairline px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-muted">agent/deliver.py · the polling loop</div>
@@ -633,6 +634,7 @@ function DeliverRunner({ onDone, onShow }: { onDone: () => void; onShow: () => v
           <li key={c.cmd} className="rounded-2xl border border-hairline bg-overlay p-4">
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => {
                   navigator.clipboard?.writeText(c.line);
                   setCopied(c.cmd);
@@ -644,7 +646,7 @@ function DeliverRunner({ onDone, onShow }: { onDone: () => void; onShow: () => v
                 <span className="truncate">{c.line}</span>
                 <span className="shrink-0 text-[10px] text-fg-muted">{copied === c.cmd ? t("copied") : "copy"}</span>
               </button>
-              <button onClick={() => run(c.cmd)} disabled={running} className="shrink-0 rounded-lg px-3 py-2 font-mono text-xs font-bold text-white disabled:opacity-40" style={{ background: AMBER }}>
+              <button type="button" onClick={() => run(c.cmd)} disabled={running} className="shrink-0 rounded-lg px-3 py-2 font-mono text-xs font-bold text-white disabled:opacity-40" style={{ background: AMBER }}>
                 run
               </button>
             </div>
@@ -662,7 +664,7 @@ function DeliverRunner({ onDone, onShow }: { onDone: () => void; onShow: () => v
             <div className="flex flex-col gap-3 border-b border-hairline px-4 py-3 md:flex-row md:items-center md:justify-between">
               <p className="text-xs text-fg-muted">
                 {t("Delivered. adk web does not re-read a session on its own, so the frame above still shows the run ending at the receipt.")}</p>
-              <button onClick={onShow} className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 font-mono text-xs font-bold text-white" style={{ background: AMBER }}>
+              <button type="button" onClick={onShow} className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 font-mono text-xs font-bold text-white" style={{ background: AMBER }}>
                 <RefreshCw size={13} /> {t("Refresh adk web")} </button>
             </div>
           )}
@@ -757,7 +759,7 @@ function DeliverOverlay({ cmd, lines, running, exit, onClose, onShow }: { cmd: V
               ? t("The clip was delivered to the pending call and the run finished. adk web still shows the run ending at the receipt until the session is reloaded.")
               : t("That is every pending render in the session store. Run the delivery to answer the newest one.")}
             extra={cmd !== "deliver" ? null : (
-              <button onClick={onShow} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white" style={{ background: AMBER }}>
+              <button type="button" onClick={onShow} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white" style={{ background: AMBER }}>
                 <RefreshCw size={14} /> {t("Refresh adk web")} </button>
             )}
           />
@@ -804,7 +806,7 @@ function TheDesk() {
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-fg-muted">{t("The node after render_desk")}</p>
           <h2 className="font-display mt-2 text-2xl">{t("State persistence via store_video.")}</h2>
           <p className="mt-2 max-w-3xl text-sm text-fg-muted">
-            {tx("The external delivery worker records asset metadata to {0}. When the workflow resumes, {1} reads the output file and writes {2} and {3} directly into session state, ensuring the workflow session maintains a complete record of the generated artifact.", [<code className="font-mono text-fg">runs/state.json</code>, <code className="font-mono text-fg">store_video</code>, <code className="font-mono text-fg">render_url</code>, <code className="font-mono text-fg">render_status</code>])}</p>
+            {tx("The external delivery worker records asset metadata to {0}. When the workflow resumes, {1} reads the output file and writes {2} and {3} directly into session state, ensuring the workflow session maintains a complete record of the generated artifact.", [<code key="st" className="font-mono text-fg">runs/state.json</code>, <code key="sv" className="font-mono text-fg">store_video</code>, <code key="ru" className="font-mono text-fg">render_url</code>, <code key="rs" className="font-mono text-fg">render_status</code>])}</p>
           <div className="mt-4 overflow-hidden rounded-2xl border border-hairline bg-input">
             <div className="border-b border-hairline px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fg-muted">agent/graph.py · store_video</div>
             <pre className="overflow-x-auto px-4 py-3 font-mono text-[11px] leading-relaxed text-fg">
@@ -904,7 +906,9 @@ function TheDesk() {
                   </a>
                 </div>
               </div>
-              <video src={status.render_url} controls className="max-h-[420px] w-full bg-black" />
+              <video src={status.render_url} controls className="max-h-[420px] w-full bg-black">
+                <track kind="captions" />
+              </video>
             </li>
           ) : null}
         </VerifyPanel>
